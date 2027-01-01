@@ -3,10 +3,19 @@
 
 #include "core/Log.hpp"
 
+#include <cstdlib>
+
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-void init_log(int verbosity) {
-    auto sink = std::make_shared<spdlog::sinks::stderr_color_sink_mt>();
+void init_log(int verbosity, spdlog::color_mode color) {
+    if (color == spdlog::color_mode::automatic) {
+        if (const char* no_color = std::getenv("NO_COLOR");
+            no_color && no_color[0] != '\0') {
+            color = spdlog::color_mode::never;
+        }
+    }
+
+    auto sink = std::make_shared<spdlog::sinks::stderr_color_sink_mt>(color);
 
     sink->set_color(spdlog::level::critical, sink->red);
     sink->set_color(spdlog::level::err, sink->red);

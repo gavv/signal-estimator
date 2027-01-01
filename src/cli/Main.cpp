@@ -19,6 +19,7 @@ int main(int argc, char** argv) {
     Config config;
     std::string mode = "latency_corr";
     std::string report_format = "text";
+    std::string color = "auto";
     std::string input_format = PcmFormat().to_string(),
                 output_format = PcmFormat().to_string();
     int verbosity = 0;
@@ -33,6 +34,8 @@ int main(int argc, char** argv) {
         "-L,--list-supported", list_supported, "Print supported features and exit");
     app.add_flag("-v,--verbose", verbosity,
         "Increase verbosity level (can be used multiple times)");
+    app.add_option("--color", color, "Colorize logs: auto|always|never")
+        ->default_str(color);
 
     auto control_opts = app.add_option_group("Control options");
 
@@ -220,6 +223,21 @@ int main(int argc, char** argv) {
 
     config.report_format = format_map.at(report_format);
 
+    // parse color mode
+    const std::map<std::string, spdlog::color_mode> color_map {
+        { "auto", spdlog::color_mode::automatic },
+        { "always", spdlog::color_mode::always },
+        { "never", spdlog::color_mode::never },
+    };
+
+    if (!color_map.count(color)) {
+        std::cerr << "--color: Invalid value\n"
+                  << "Run with --help for more information.\n";
+        return EXIT_FAILURE;
+    }
+
+    const spdlog::color_mode color_mode = color_map.at(color);
+
     // parse io formats
     if (auto fmt = PcmFormat::from_string(input_format)) {
         config.requested_input_format = *fmt;
@@ -270,7 +288,7 @@ int main(int argc, char** argv) {
     }
 
     // setup and run
-    init_log(verbosity);
+    init_log(verbosity, color_mode);
 
     const int code = [&]() {
         Runner runner(config);
