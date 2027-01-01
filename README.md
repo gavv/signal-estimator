@@ -235,6 +235,7 @@ Options:
   -h,--help                   Print this help message and exit
   -L,--list-supported         Print supported features and exit
   -v,--verbose [0]            Increase verbosity level (can be used multiple times)
+  --color TEXT [auto]         Colorize logs: auto|always|never
 
 Control options:
   -m,--mode TEXT [latency_corr]
